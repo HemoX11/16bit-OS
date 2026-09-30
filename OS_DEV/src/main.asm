@@ -15,11 +15,11 @@ puts:
 	lodsb         ;loads next char in al(lower 8 bit of AX)
 	or al , al ;check for null bytes 
 	jz .done  
-	jmp .loops
-
+	
 
 	mov ah , 0x0e  ;this will call bios interrupt 
 	int 0x10
+	jmp .loops
 .done:
 	pop ax 
 	pop si 
