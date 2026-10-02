@@ -2,10 +2,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
-typedef uint8_t bool;
-#define  true 1 
-#define false 0 
+//typedef uint8_t bool;
+//#define  true 1 
+//#define false 0 
 typedef struct {
     uint8_t BootJumpInstruction[3];
     uint8_t OemIdentifier[8];
@@ -54,26 +55,26 @@ BootSector g_BootSector;
 uint8_t* g_Fat = NULL;
 DirectoryEntry* g_RootDirectory=NULL;
 uint32_t g_RootDirectoryEnd;
-bool readBootSector(FILE* disk)
+uint8_t readBootSector(FILE* disk)
 {
     fread(&g_BootSector , sizeof(g_BootSector), 1 , disk) > 0;
 }
-bool readSectors(FILE* disk , uint32_t lba , uint32_t count , void* bufferOut )
+uint8_t readSectors(FILE* disk , uint32_t lba , uint32_t count , void* bufferOut )
 {
 
-    bool ok = true;
+    uint8_t ok = 1;
     ok = ok && (fseek(disk , lba * g_BootSector.BytesPerSector, SEEK_SET ) == 0);
     ok = ok && (fread(bufferOut , g_BootSector.BytesPerSector , count , disk ) == count);
-    return ok;
+    return 1;
 
 }
 
-bool readFat(FILE* disk ) {
+uint8_t readFat(FILE* disk ) {
     g_Fat = (uint8_t*) malloc(g_BootSector.SectorsPerFat * g_BootSector.BytesPerSector);
     return readSectors(disk,g_BootSector.ReservedSectors, g_BootSector.SectorsPerFat , g_Fat); 
 }
 
-bool readRootDirectory(FILE* disk)
+uint8_t readRootDirectory(FILE* disk)
 {
     uint32_t lba = g_BootSector.ReservedSectors + g_BootSector.SectorsPerFat * g_BootSector.FatCount;
     uint32_t size = sizeof(DirectoryEntry) * g_BootSector.DirEntryCount;
@@ -97,9 +98,9 @@ DirectoryEntry* findFile(const char* name)
     return NULL;
 
 }
-bool readFile(DirectoryEntry* fileEntry , FILE* disk , uint8_t* outputBuffer)
+uint8_t readFile(DirectoryEntry* fileEntry , FILE* disk , uint8_t* outputBuffer)
 {
-    bool ok = true;
+    bool ok = 1;
     uint16_t currentCluster = fileEntry->FirstClusterLow;
     do {
         uint32_t lba = g_RootDirectoryEnd + (currentCluster-2) * g_BootSector.SectorsPerCluster;
