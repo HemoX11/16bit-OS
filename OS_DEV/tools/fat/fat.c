@@ -65,7 +65,7 @@ uint8_t readSectors(FILE* disk , uint32_t lba , uint32_t count , void* bufferOut
     uint8_t ok = 1;
     ok = ok && (fseek(disk , lba * g_BootSector.BytesPerSector, SEEK_SET ) == 0);
     ok = ok && (fread(bufferOut , g_BootSector.BytesPerSector , count , disk ) == count);
-    return 1;
+    return ok;
 
 }
 
@@ -91,7 +91,7 @@ DirectoryEntry* findFile(const char* name)
     for(uint32_t i = 0; i < g_BootSector.DirEntryCount;i++) 
     {
         if(memcmp(name , g_RootDirectory[i].Name, 11 ) ==0 ) 
-        return &g_RootDirectory[1];
+        return &g_RootDirectory[i];
         
     }   
 
@@ -100,7 +100,7 @@ DirectoryEntry* findFile(const char* name)
 }
 uint8_t readFile(DirectoryEntry* fileEntry , FILE* disk , uint8_t* outputBuffer)
 {
-    bool ok = 1;
+    uint8_t ok = 1;
     uint16_t currentCluster = fileEntry->FirstClusterLow;
     do {
         uint32_t lba = g_RootDirectoryEnd + (currentCluster-2) * g_BootSector.SectorsPerCluster;
@@ -109,7 +109,7 @@ uint8_t readFile(DirectoryEntry* fileEntry , FILE* disk , uint8_t* outputBuffer)
 
         uint32_t fatIndex = currentCluster * 3 / 2;
         if(currentCluster % 2 == 0 )
-            currentCluster = (*(uint16_t*)(g_Fat + fatIndex)) & 0x0FF;
+            currentCluster = (*(uint16_t*)(g_Fat + fatIndex)) & 0x0FFF;
         else
             currentCluster = (*(uint16_t*)(g_Fat + fatIndex)) >> 4;
          
@@ -166,7 +166,7 @@ if(!readFile(fileEntry, disk , buffer )) {
 for(size_t i=0; i < fileEntry->Size; i++)
 {
     if(isprint(buffer[i])) fputc(buffer[i] , stdout);
-    else printf("<%02>" , buffer[i]);
+    else printf("<%02X>" , buffer[i]);
 }
 printf("\n");
 
