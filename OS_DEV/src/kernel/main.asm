@@ -36,4 +36,4 @@ puts:
 	pop si 
 	ret 
 
-msg_hello:		db "HELLO TS IS MY KERNEL !!" , ENDL , 0 
+msg_hello:		db "HELLO TS IS MY KERNEL !!" , ENDL , 0

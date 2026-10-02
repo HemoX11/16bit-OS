@@ -60,7 +60,7 @@ _start:
 	push es 
 	mov ah , 08h
 	int 13h
-	jmp floppy_error
+	jc floppy_error
 	pop es
 
 	and cl , 0x3F	;remove two bytes 
@@ -128,7 +128,7 @@ _start:
 	call disk_read
 
 	; read kernel and process FAT chain 
-	mov bx , [KERNEL_LOAD_SEGEMENT]
+	mov bx , KERNEL_LOAD_SEGEMENT
 	mov es , bx 
 	mov bx , KERNEL_LOAD_OFFSET
 
@@ -151,7 +151,7 @@ _start:
 	div cx 
 						;ax is the index of entry in FAT 
 	mov si , buffer     
-	mov si , ax 
+	add si , ax 
 	mov ax , [ds:si]  ; read entry from fat table at indedx ax 
 
 	or dx , dx 
@@ -301,8 +301,8 @@ disk_reset:
 	ret
 msg_loading: 				db "Loading..." , ENDL , 0 
 msg_read_failed:			db "READ FROM DISK FAILED " , ENDL , 0 	
-msg_kernel_not_found:		db "Kernel.bin file not found !!", ENDL , 0 
-file_kernel_bin:			db "KERNEL   BIN"
+msg_kernel_not_found:		db "Kernel.bin file not found !", ENDL , 0 
+file_kernel_bin:			db "KERNEL  BIN"
 kernel_cluster:				dw 0 
 
 KERNEL_LOAD_SEGEMENT		equ 0x2000
