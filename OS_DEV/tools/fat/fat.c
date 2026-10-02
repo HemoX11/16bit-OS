@@ -62,7 +62,7 @@ bool readSectors(FILE* disk , uint32_t lba , uint32_t count , void* bufferOut )
 {
 
     bool ok = true;
-    ok = ok && (fseek(disk) , lba * g_BootSector.BytesPerSector, SEEK_SET == 0);
+    ok = ok && (fseek(disk , lba * g_BootSector.BytesPerSector, SEEK_SET ) == 0);
     ok = ok && (fread(bufferOut , g_BootSector.BytesPerSector , count , disk ) == count);
     return ok;
 
@@ -70,13 +70,13 @@ bool readSectors(FILE* disk , uint32_t lba , uint32_t count , void* bufferOut )
 
 bool readFat(FILE* disk ) {
     g_Fat = (uint8_t*) malloc(g_BootSector.SectorsPerFat * g_BootSector.BytesPerSector);
-    return readSectors(disk,g_BootSector, ReservedSectors, g_BootSector.SectorsPerFat , g_Fat); 
+    return readSectors(disk,g_BootSector.ReservedSectors, g_BootSector.SectorsPerFat , g_Fat); 
 }
 
 bool readRootDirectory(FILE* disk)
 {
     uint32_t lba = g_BootSector.ReservedSectors + g_BootSector.SectorsPerFat * g_BootSector.FatCount;
-    uint32_t size = sizeof(DirectoryEntry) * DirEntryCount;
+    uint32_t size = sizeof(DirectoryEntry) * g_BootSector.DirEntryCount;
     uint32_t sectors = ( size / g_BootSector.BytesPerSector);
     if(size % g_BootSector.BytesPerSector > 0 ) 
         sectors++;
@@ -89,7 +89,7 @@ DirectoryEntry* findFile(const char* name)
 {
     for(uint32_t i = 0; i < g_BootSector.DirEntryCount;i++) 
     {
-        if(memcmp(name , g_RootDirectory[1].Name, 11 ) ==0 ) 
+        if(memcmp(name , g_RootDirectory[i].Name, 11 ) ==0 ) 
         return &g_RootDirectory[1];
         
     }   
@@ -100,10 +100,10 @@ DirectoryEntry* findFile(const char* name)
 bool readFile(DirectoryEntry* fileEntry , FILE* disk , uint8_t* outputBuffer)
 {
     bool ok = true;
-    uint16_t currentCluster = fileEntry->FirstClusterLow
+    uint16_t currentCluster = fileEntry->FirstClusterLow;
     do {
         uint32_t lba = g_RootDirectoryEnd + (currentCluster-2) * g_BootSector.SectorsPerCluster;
-        ok = ok && readSectors(disk , lba g_BootSector.SectorsPerCluster , outputBuffer);
+        ok = ok && readSectors(disk , lba , g_BootSector.SectorsPerCluster , outputBuffer);
         outputBuffer += g_BootSector.SectorsPerCluster * g_BootSector.BytesPerSector;
 
         uint32_t fatIndex = currentCluster * 3 / 2;
@@ -130,7 +130,7 @@ int main(int argc , char** argv) {
         return -1;
      }
 
-     if(!readBootSector(disk)); {
+     if(!readBootSector(disk)) {
         fprintf(stderr , "Could not read boot sector !\n");
         return -2;
      }
@@ -155,7 +155,7 @@ if(!fileEntry) {
 }
 
 uint8_t* buffer = (uint8_t*) malloc(fileEntry->Size + g_BootSector.BytesPerSector);
-if(readFile(fileEntry, disk , buffer )) {
+if(!readFile(fileEntry, disk , buffer )) {
     
     fprintf(stderr , "Could not Find the File %s\n" , argv[2]);
     free(g_Fat);
