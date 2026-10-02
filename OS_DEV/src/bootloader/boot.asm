@@ -179,8 +179,7 @@ _start:
 	mov ax , KERNEL_LOAD_SEGEMENT
 	mov ds , ax 
 	mov es , ax 
-	jmp KERNEL_LOAD_SEGEMENT:KERNEL_LOAD_OFFSET
-	jmp wait_key_and_reboot   ;should never happen
+	jmp KERNEL_LOAD_SEGEMENT:KERNEL_LOAD_OFFSET   ;should never happen
 
 	cli
 	hlt    ;halt the cpu 
