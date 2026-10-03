@@ -301,8 +301,8 @@ disk_reset:
 	ret
 msg_loading: 				db "Loading..." , ENDL , 0 
 msg_read_failed:			db "READ FROM DISK FAILED " , ENDL , 0 	
-msg_kernel_not_found:		db "Kernel.bin file not found !", ENDL , 0 
-file_kernel_bin:			db "KERNEL  BIN"
+msg_kernel_not_found:		db "STAGE2.bin file not found !", ENDL , 0 
+file_kernel_bin:			db "STAGE2  BIN"
 kernel_cluster:				dw 0 
 
 KERNEL_LOAD_SEGEMENT		equ 0x2000
